@@ -1,0 +1,6 @@
+Flask>=2.2
+pandas>=2.0
+matplotlib>=3.6
+python-dateutil
+openpyxl
+xlrd

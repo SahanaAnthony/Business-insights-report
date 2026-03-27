@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sales Report</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body style="font-family: Arial; margin: 40px;">
+
+<h2>📊 Sales Analytics Report</h2>
+
+<h3>🧾 Summary</h3>
+<p><b>Total Revenue:</b> ₹{{ insights.total_revenue }}</p>
+<p><b>Total Orders:</b> {{ insights.total_orders }}</p>
+<p><b>Total Quantity Sold:</b> {{ insights.total_quantity }}</p>
+
+<hr>
+
+<h3>🏆 Top Products by Revenue</h3>
+<canvas id="productChart" width="400" height="200"></canvas>
+
+<h3>📅 Monthly Sales Trend</h3>
+<canvas id="trendChart" width="400" height="200"></canvas>
+
+<script>
+// Top Products Data
+const topLabels = {{ insights.top_products.keys() | list }};
+const topValues = {{ insights.top_products.values() | list }};
+
+// Product Chart
+new Chart(document.getElementById('productChart'), {
+    type: 'bar',
+    data: {
+        labels: topLabels,
+        datasets: [{
+            label: 'Revenue',
+            data: topValues
+        }]
+    }
+});
+
+// Monthly Trend
+const trendLabels = {{ insights.monthly_trend.keys() | list }};
+const trendValues = {{ insights.monthly_trend.values() | list }};
+
+new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+        labels: trendLabels,
+        datasets: [{
+            label: 'Monthly Revenue',
+            data: trendValues
+        }]
+    }
+});
+</script>
+
+</body>
+</html>

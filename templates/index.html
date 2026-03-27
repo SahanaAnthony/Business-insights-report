@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sales Insights Dashboard</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial; max-width: 1100px; margin: 18px auto; padding: 0 12px; color: #111; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    h1 { margin: 8px 0 12px 0; font-size: 1.6rem; }
+    .upload { border: 1px solid #eee; padding: 14px; border-radius: 8px; background: #fafafa; }
+    .kpis { display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; }
+    .kpi { background:#fff; border:1px solid #eee; padding: 10px 14px; border-radius:8px; min-width:150px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+    table { border-collapse: collapse; width:100%; margin-top: 12px; }
+    th, td { text-align:left; padding:8px; border-bottom:1px solid #eee; }
+    img { max-width:100%; height:auto; margin-top:12px; border-radius:6px; border:1px solid #eee; padding:6px; background:white; }
+    .flash { color:crimson; margin-top:8px; }
+    footer { margin-top:24px; font-size:0.9rem; color:#666; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Sales Insights</h1>
+      <div>Upload your sales CSV (order_date, order_id, product_id, product_name, quantity, unit_price)</div>
+    </div>
+  </header>
+
+  <section class="upload">
+    <form method="post" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".csv,.xls,.xlsx" required>
+      <button type="submit">Upload & Analyze</button>
+    </form>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">
+          {% for m in messages %} <div>{{ m }}</div> {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+  </section>
+
+  {% if kpis %}
+    <section>
+      <h2>Business Summary</h2>
+      <div class="kpis">
+        <div class="kpi"><strong>Total Revenue</strong><div>₹{{ kpis.total_revenue }}</div></div>
+        <div class="kpi"><strong>Total Orders</strong><div>{{ kpis.total_orders }}</div></div>
+        <div class="kpi"><strong>Total Items Sold</strong><div>{{ kpis.total_items_sold }}</div></div>
+        <div class="kpi"><strong>Avg Order Value</strong><div>₹{{ kpis.avg_order_value }}</div></div>
+        <div class="kpi"><strong>Avg Items / Order</strong><div>{{ kpis.avg_items_per_order }}</div></div>
+        <div class="kpi"><strong>Best Month</strong><div>{{ kpis.best_month }} (₹{{ kpis.best_month_revenue }})</div></div>
+      </div>
+
+      <h3>Top Products</h3>
+      <img src="{{ top_chart_url }}" alt="Top products chart">
+      <table>
+        <thead><tr><th>Product ID</th><th>Product Name</th><th>Quantity</th><th>Revenue</th></tr></thead>
+        <tbody>
+          {% for r in top_products %}
+            <tr>
+              <td>{{ r.product_id }}</td>
+              <td>{{ r.product_name }}</td>
+              <td>{{ r.quantity }}</td>
+              <td>₹{{ '%.2f'|format(r.revenue) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <h3>Monthly Trends</h3>
+      <img src="{{ monthly_chart_url }}" alt="Monthly trend chart">
+      <table>
+        <thead><tr><th>Month</th><th>Revenue</th><th>Quantity</th><th>Orders</th></tr></thead>
+        <tbody>
+          {% for m in monthly_trends %}
+            <tr>
+              <td>{{ m.year_month }}</td>
+              <td>₹{{ '%.2f'|format(m.revenue) }}</td>
+              <td>{{ m.quantity }}</td>
+              <td>{{ m.orders }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <p><small>Uploaded: {{ filename }}</small></p>
+    </section>
+  {% endif %}
+
+  <footer>
+    <div>Tips: If your date column has time info, it still works. If your CSV column names differ, open <code>analysis.py</code> and map the columns.</div>
+  </footer>
+</body>
+</html>
